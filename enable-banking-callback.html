@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oracle Finance Enable Banking Callback</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:900px;margin:40px auto;padding:0 20px;line-height:1.6;color:#111}
+    textarea{width:100%;min-height:140px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .box{border:1px solid #ddd;border-radius:10px;padding:16px;background:#fafafa}
+    .warn{border-color:#f0c36d;background:#fff8e5}
+    button{padding:10px 14px;border-radius:8px;border:1px solid #222;background:#111;color:white;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>Oracle Finance Enable Banking Callback</h1>
+  <div class="box warn">
+    <p><strong>Do not share this page URL in chat.</strong></p>
+    <p>This page is only used to show the callback URL after your bank consent flow. Copy the full URL into your local Oracle PowerShell script only.</p>
+  </div>
+  <h2>Full callback URL</h2>
+  <textarea id="url" readonly></textarea>
+  <p><button id="copy">Copy full callback URL</button></p>
+  <h2>Next local step</h2>
+  <p>Return to your local Oracle PowerShell window and paste this callback URL only into the local script that completes Enable Banking consent.</p>
+  <script>
+    const u = window.location.href;
+    document.getElementById('url').value = u;
+    document.getElementById('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(u); alert('Copied. Paste only into your local Oracle PowerShell script.'); }
+      catch(e) { alert('Copy manually from the text box.'); }
+    });
+  </script>
+</body>
+</html>
