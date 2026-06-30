@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oracle Finance Read-Only — Plaid Link Callback</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:920px;margin:36px auto;padding:0 18px;line-height:1.55;color:#172033;background:#f7fafc}
+    .card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(15,23,42,.08);margin-bottom:16px}
+    code,textarea,input{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    textarea,input{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc}
+    textarea{min-height:130px}
+    button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:#0f766e;color:white;cursor:pointer}
+    .ok{color:#047857;font-weight:700}.warn{color:#b45309;font-weight:700}.muted{color:#475569}.danger{color:#b91c1c;font-weight:700}
+  </style>
+  <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+</head>
+<body>
+  <div class="card">
+    <h1>Oracle Finance Read-Only — Plaid Link</h1>
+    <p class="ok">Public callback page loaded.</p>
+    <p>This page stores nothing on GitHub and sends nothing to Oracle by itself. It only runs Plaid Link in your browser and shows a temporary <code>public_token</code> after you approve a bank.</p>
+    <p class="danger">Do not paste Plaid secrets, bank credentials, balances, transactions, or access tokens into this page.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Plaid Link status</h2>
+    <p id="status" class="muted">Preparing...</p>
+    <button id="openBtn" disabled>Open Plaid Link</button>
+  </div>
+
+  <div class="card">
+    <h2>2. Public token for local Oracle exchange</h2>
+    <p class="warn">Copy this only into the local Oracle PowerShell exchange script. Do not send it to ChatGPT, Telegram, GitHub issues, normal Obsidian, or anyone else.</p>
+    <textarea id="publicToken" readonly placeholder="public_token will appear here after a successful bank connection"></textarea>
+    <br><br>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('publicToken').value)">Copy public_token</button>
+  </div>
+
+  <div class="card">
+    <h2>Returned URL</h2>
+    <textarea id="returnedUrl" readonly></textarea>
+  </div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const receivedRedirectUri = window.location.href;
+  document.getElementById('returnedUrl').value = receivedRedirectUri;
+
+  let linkToken = params.get('link_token');
+  if (linkToken) {
+    localStorage.setItem('oracle_plaid_link_token', linkToken);
+    const cleanUrl = window.location.origin + window.location.pathname;
+    history.replaceState(null, document.title, cleanUrl);
+  } else {
+    linkToken = localStorage.getItem('oracle_plaid_link_token');
+  }
+
+  const hasOAuthState = params.has('oauth_state_id');
+  const status = document.getElementById('status');
+  const openBtn = document.getElementById('openBtn');
+
+  if (!linkToken) {
+    status.textContent = 'No link_token found. Create a link token locally with Oracle, then open the generated launch URL.';
+    return;
+  }
+
+  const config = {
+    token: linkToken,
+    onSuccess: function(public_token, metadata) {
+      document.getElementById('publicToken').value = public_token;
+      status.textContent = 'Success. Copy the public_token into the local Oracle exchange script.';
+      try { localStorage.removeItem('oracle_plaid_link_token'); } catch(e) {}
+    },
+    onExit: function(err, metadata) {
+      status.textContent = err ? ('Exited with error: ' + JSON.stringify(err)) : 'Exited Plaid Link.';
+    }
+  };
+
+  if (hasOAuthState) {
+    config.receivedRedirectUri = receivedRedirectUri;
+  }
+
+  const handler = Plaid.create(config);
+  openBtn.disabled = false;
+  openBtn.onclick = function () { handler.open(); };
+
+  if (hasOAuthState) {
+    status.textContent = 'Returning from bank OAuth. Re-opening Plaid Link...';
+    handler.open();
+  } else {
+    status.textContent = 'Ready. Click Open Plaid Link to connect a bank.';
+  }
+})();
+</script>
+</body>
+</html>
